@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <style name="Theme.TxtCopy" parent="android:Theme.Material.Light.NoActionBar" />
-</resources><?xml version="1.0" encoding="utf-8"?>
-<resources>
+    <!-- 主应用主题 -->
     <style name="Theme.TextSearcher" parent="Theme.Material3.DayNight">
         <item name="colorPrimary">@color/colorPrimary</item>
         <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
