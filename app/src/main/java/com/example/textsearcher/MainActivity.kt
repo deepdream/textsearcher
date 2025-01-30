@@ -7,6 +7,7 @@ import java.nio.charset.Charset
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.provider.DocumentsContract.OpenableColumns
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -24,6 +25,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnSearch: Button
     private lateinit var btnCopy: Button
     private lateinit var tvResult: TextView
+    private lateinit var tvFileName: TextView
 
     private val filePickerResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
