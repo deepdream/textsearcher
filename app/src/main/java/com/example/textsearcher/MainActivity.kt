@@ -153,6 +153,9 @@ class MainActivity : AppCompatActivity() {
                 // 没有BOM头，尝试常见中文编码
                 try {
                     markableStream.reset()
+                } catch (e: Exception) {
+                    // 忽略重置错误，继续处理
+                }
                 try {
                     Charset.forName("UTF-8")
                 } catch (e: Exception) {
