@@ -8,6 +8,8 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.provider.DocumentsContract.Document
+import java.io.IOException
+import java.io.InputStream
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
