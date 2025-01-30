@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 主应用主题 -->
-    <style name="Theme.TextSearcher" parent="Theme.Material3.DayNight">
-        <item name="colorPrimary">@color/colorPrimary</item>
-        <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
-        <item name="colorOnPrimary">@color/colorOnPrimary</item>
-        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
+    <!-- Base application theme -->
+    <style name="Theme.TextSearcher" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- Primary colors -->
+        <item name="materialThemeOverlay">@style/ThemeOverlay.TextSearcher.Primary</item>
+        <item name="android:statusBarColor">?attr/colorPrimaryContainer</item>
     </style>
 
-    <!-- Colors -->
-    <color name="colorPrimary">#6750A4</color>
-    <color name="colorPrimaryDark">#463770</color>
-    <color name="colorOnPrimary">#FFFFFF</color>
+    <style name="ThemeOverlay.TextSearcher.Primary" parent="">
+        <item name="colorPrimary">@color/md_primary</item>
+        <item name="colorOnPrimary">@color/md_on_primary</item>
+        <item name="colorPrimaryContainer">@color/md_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/md_on_primary_container</item>
+    </style>
+
+    <!-- Material 3 color system -->
+    <color name="md_primary">#6750A4</color>
+    <color name="md_on_primary">#FFFFFF</color>
+    <color name="md_primary_container">#EADDFF</color>
+    <color name="md_on_primary_container">#21005E</color>
 </resources>
