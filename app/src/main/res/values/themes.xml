@@ -14,9 +14,4 @@
         <item name="colorOnPrimaryContainer">@color/md_on_primary_container</item>
     </style>
 
-    <!-- Material 3 color system -->
-    <color name="md_primary">#6750A4</color>
-    <color name="md_on_primary">#FFFFFF</color>
-    <color name="md_primary_container">#EADDFF</color>
-    <color name="md_on_primary_container">#21005E</color>
 </resources>
