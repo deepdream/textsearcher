@@ -12,11 +12,15 @@ import androidx.activity.result.contract.ActivityResultContracts
 import com.google.android.material.textfield.TextInputEditText
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import kotlinx.android.synthetic.main.activity_main.*
 
 class MainActivity : AppCompatActivity() {
     private var selectedFileUri: Uri? = null
     private var foundText: String = ""
+
+    private lateinit var btnSelectFile: Button
+    private lateinit var btnSearch: Button
+    private lateinit var btnCopy: Button
+    private lateinit var tvResult: TextView
 
     private val filePickerResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
@@ -30,6 +34,11 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        btnSelectFile = findViewById(R.id.btnSelectFile)
+        btnSearch = findViewById(R.id.btnSearch)
+        btnCopy = findViewById(R.id.btnCopy)
+        tvResult = findViewById(R.id.tvResult)
 
         btnSelectFile.setOnClickListener {
             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -89,7 +98,8 @@ class MainActivity : AppCompatActivity() {
             try {
                 String(bytes, Charsets.ISO_8859_1)
             } catch (e: Exception) {
-                String(bytes, Charsets.GB2312)
+                val gb2312Charset = Charset.forName("GB2312")
+                String(bytes, gb2312Charset)
             }
         }
     }
