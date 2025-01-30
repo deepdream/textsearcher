@@ -100,43 +100,59 @@ class MainActivity : AppCompatActivity() {
     private fun readFileWithAutoEncoding(uri: Uri): String {
         return try {
             contentResolver.openInputStream(uri)?.use { inputStream ->
-                val reader = BufferedReader(InputStreamReader(inputStream, detectCharset(inputStream)))
+                // 包装成带缓冲的输入流以确保mark/reset可用
+                val bufferedStream = inputStream.buffered()
+                val charset = detectCharset(bufferedStream)
+                val reader = BufferedReader(InputStreamReader(bufferedStream, charset))
+                
                 val content = StringBuilder()
                 val buffer = CharArray(4096)
                 
-                var read: Int
-                while (reader.read(buffer).also { read = it } != -1) {
-                    content.append(buffer, 0, read)
+                try {
+                    var read: Int
+                    while (reader.read(buffer).also { read = it } != -1) {
+                        content.append(buffer, 0, read)
+                    }
+                } catch (e: Exception) {
+                    throw IOException("读取文件内容时出错: ${e.message}")
                 }
+                
                 content.toString()
-            } ?: throw IOException("无法打开文件")
+            } ?: throw IOException("无法打开文件流")
         } catch (e: Exception) {
-            throw IOException("文件读取失败: ${e.message}")
+            throw IOException("文件处理失败: ${e.message}\nURI: $uri")
         }
     }
 
     private fun detectCharset(inputStream: InputStream): Charset {
+        // 包装成支持mark/reset的流
+        val markableStream = inputStream.markSupported().let { 
+            if (!it) inputStream.buffered() else inputStream 
+        }
+        
         // 先尝试检测BOM头
         val bomBuffer = ByteArray(3)
-        inputStream.mark(3)
-        val bytesRead = inputStream.read(bomBuffer)
+        try {
+            markableStream.mark(3)
+            val bytesRead = markableStream.read(bomBuffer)
         
         return when {
             bytesRead >= 3 && bomBuffer[0] == 0xEF.toByte() && bomBuffer[1] == 0xBB.toByte() && bomBuffer[2] == 0xBF.toByte() -> {
-                inputStream.reset()
+                markableStream.reset()
                 Charsets.UTF_8
             }
             bytesRead >= 2 && bomBuffer[0] == 0xFE.toByte() && bomBuffer[1] == 0xFF.toByte() -> {
-                inputStream.reset()
+                markableStream.reset()
                 Charset.forName("UTF-16BE")
             }
             bytesRead >= 2 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() -> {
-                inputStream.reset()
+                markableStream.reset()
                 Charset.forName("UTF-16LE")
             }
             else -> {
                 // 没有BOM头，尝试常见中文编码
-                inputStream.reset()
+                try {
+                    markableStream.reset()
                 try {
                     Charset.forName("UTF-8")
                 } catch (e: Exception) {
