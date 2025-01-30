@@ -135,33 +135,36 @@ class MainActivity : AppCompatActivity() {
         try {
             markableStream.mark(3)
             val bytesRead = markableStream.read(bomBuffer)
-        
-        return when {
-            bytesRead >= 3 && bomBuffer[0] == 0xEF.toByte() && bomBuffer[1] == 0xBB.toByte() && bomBuffer[2] == 0xBF.toByte() -> {
-                markableStream.reset()
-                Charsets.UTF_8
-            }
-            bytesRead >= 2 && bomBuffer[0] == 0xFE.toByte() && bomBuffer[1] == 0xFF.toByte() -> {
-                markableStream.reset()
-                Charset.forName("UTF-16BE")
-            }
-            bytesRead >= 2 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() -> {
-                markableStream.reset()
-                Charset.forName("UTF-16LE")
-            }
-            else -> {
-                // 没有BOM头，尝试常见中文编码
-                try {
+            
+            return when {
+                bytesRead >= 3 && bomBuffer[0] == 0xEF.toByte() && bomBuffer[1] == 0xBB.toByte() && bomBuffer[2] == 0xBF.toByte() -> {
                     markableStream.reset()
-                } catch (e: Exception) {
-                    // 忽略重置错误，继续处理
+                    Charsets.UTF_8
                 }
-                try {
-                    Charset.forName("UTF-8")
-                } catch (e: Exception) {
-                    Charset.forName("GBK") // 回退到GBK编码
+                bytesRead >= 2 && bomBuffer[0] == 0xFE.toByte() && bomBuffer[1] == 0xFF.toByte() -> {
+                    markableStream.reset()
+                    Charset.forName("UTF-16BE")
+                }
+                bytesRead >= 2 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() -> {
+                    markableStream.reset()
+                    Charset.forName("UTF-16LE")
+                }
+                else -> {
+                    // 没有BOM头，尝试常见中文编码
+                    try {
+                        markableStream.reset()
+                    } catch (e: Exception) {
+                        // 忽略重置错误，继续处理
+                    }
+                    try {
+                        Charset.forName("UTF-8")
+                    } catch (e: Exception) {
+                        Charset.forName("GBK") // 回退到GBK编码
+                    }
                 }
             }
+        } catch (e: Exception) {
+            Charset.defaultCharset() // 返回默认字符集
         }
     }
 
