@@ -2,4 +2,17 @@
 <resources>
 
     <style name="Theme.TxtCopy" parent="android:Theme.Material.Light.NoActionBar" />
+</resources><?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.TextSearcher" parent="Theme.Material3.DayNight">
+        <item name="colorPrimary">@color/colorPrimary</item>
+        <item name="colorPrimaryVariant">@color/colorPrimaryDark</item>
+        <item name="colorOnPrimary">@color/colorOnPrimary</item>
+        <item name="android:statusBarColor">@color/colorPrimaryDark</item>
+    </style>
+
+    <!-- Colors -->
+    <color name="colorPrimary">#6750A4</color>
+    <color name="colorPrimaryDark">#463770</color>
+    <color name="colorOnPrimary">#FFFFFF</color>
 </resources>
