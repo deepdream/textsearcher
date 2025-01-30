@@ -7,7 +7,7 @@ import java.nio.charset.Charset
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
-import android.provider.DocumentsContract.OpenableColumns
+import android.provider.DocumentsContract.Document
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
@@ -114,7 +114,7 @@ class MainActivity : AppCompatActivity() {
     private fun getFileName(uri: Uri): String {
         var name = ""
         contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            val nameIndex = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
             cursor.moveToFirst()
             name = cursor.getString(nameIndex)
         }
