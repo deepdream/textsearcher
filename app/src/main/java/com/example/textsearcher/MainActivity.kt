@@ -164,7 +164,7 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         } catch (e: Exception) {
-            Charset.defaultCharset() // 返回默认字符集
+            return Charset.defaultCharset() // 返回默认字符集
         }
     }
 
