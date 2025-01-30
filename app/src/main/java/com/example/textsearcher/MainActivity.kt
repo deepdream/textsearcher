@@ -1,6 +1,9 @@
 package com.example.textsearcher
 
 import android.content.ClipData
+import android.widget.Button
+import android.widget.TextView
+import java.nio.charset.Charset
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
