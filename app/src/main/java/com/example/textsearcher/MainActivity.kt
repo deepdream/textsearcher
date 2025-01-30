@@ -96,29 +96,71 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun readFileWithAutoEncoding(uri: Uri): String {
-        val inputStream = contentResolver.openInputStream(uri)
-        val bytes = inputStream?.readBytes() ?: byteArrayOf()
-        
         return try {
-            String(bytes, Charsets.UTF_8)
+            contentResolver.openInputStream(uri)?.use { inputStream ->
+                val reader = BufferedReader(InputStreamReader(inputStream, detectCharset(inputStream)))
+                val content = StringBuilder()
+                val buffer = CharArray(4096)
+                
+                var read: Int
+                while (reader.read(buffer).also { read = it } != -1) {
+                    content.append(buffer, 0, read)
+                }
+                content.toString()
+            } ?: throw IOException("无法打开文件")
         } catch (e: Exception) {
-            try {
-                String(bytes, Charsets.ISO_8859_1)
-            } catch (e: Exception) {
-                val gb2312Charset = Charset.forName("GB2312")
-                String(bytes, gb2312Charset)
+            throw IOException("文件读取失败: ${e.message}")
+        }
+    }
+
+    private fun detectCharset(inputStream: InputStream): Charset {
+        // 先尝试检测BOM头
+        val bomBuffer = ByteArray(3)
+        inputStream.mark(3)
+        val bytesRead = inputStream.read(bomBuffer)
+        
+        return when {
+            bytesRead >= 3 && bomBuffer[0] == 0xEF.toByte() && bomBuffer[1] == 0xBB.toByte() && bomBuffer[2] == 0xBF.toByte() -> {
+                inputStream.reset()
+                Charsets.UTF_8
+            }
+            bytesRead >= 2 && bomBuffer[0] == 0xFE.toByte() && bomBuffer[1] == 0xFF.toByte() -> {
+                inputStream.reset()
+                Charset.forName("UTF-16BE")
+            }
+            bytesRead >= 2 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() -> {
+                inputStream.reset()
+                Charset.forName("UTF-16LE")
+            }
+            else -> {
+                // 没有BOM头，尝试常见中文编码
+                inputStream.reset()
+                try {
+                    Charset.forName("UTF-8")
+                } catch (e: Exception) {
+                    Charset.forName("GBK") // 回退到GBK编码
+                }
             }
         }
     }
 
     private fun getFileName(uri: Uri): String {
-        var name = ""
-        contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-            val nameIndex = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
-            cursor.moveToFirst()
-            name = cursor.getString(nameIndex)
+        return try {
+            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameIndex = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
+                    if (nameIndex != -1) {
+                        cursor.getString(nameIndex) ?: "未知文件"
+                    } else {
+                        "未知文件"
+                    }
+                } else {
+                    "未知文件"
+                }
+            } ?: "未知文件"
+        } catch (e: Exception) {
+            "未知文件"
         }
-        return name
     }
 
     private fun findTextBetween(content: String, start: String, end: String): String {
