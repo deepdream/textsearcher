@@ -170,20 +170,34 @@ class MainActivity : AppCompatActivity() {
 
     private fun getFileName(uri: Uri): String {
         return try {
-            contentResolver.query(uri, null, null, null, null)?.use { cursor ->
-                if (cursor.moveToFirst()) {
-                    val nameIndex = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
-                    if (nameIndex != -1) {
-                        cursor.getString(nameIndex) ?: "未知文件"
-                    } else {
-                        "未知文件"
+            when (uri.scheme) {
+                "file" -> uri.lastPathSegment ?: "未知文件" // 处理file://类型的URI
+                "content" -> {
+                    contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                        if (cursor.moveToFirst()) {
+                            val nameIndex = cursor.getColumnIndex(Document.COLUMN_DISPLAY_NAME)
+                            if (nameIndex != -1) {
+                                cursor.getString(nameIndex)?.takeIf { it.isNotBlank() } ?: "未知文件"
+                            } else {
+                                // 尝试从URI路径解析
+                                uri.path?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "未知文件"
+                            }
+                        } else {
+                            "未知文件"
+                        }
+                    } ?: run {
+                        // 查询失败时尝试从URI路径解析
+                        uri.path?.substringAfterLast('/')?.takeIf { it.isNotBlank() } ?: "未知文件"
                     }
-                } else {
-                    "未知文件"
                 }
-            } ?: "未知文件"
+                else -> uri.path?.substringAfterLast('/') ?: "未知文件"
+            }
         } catch (e: Exception) {
-            "未知文件"
+            // 添加详细日志输出
+            e.printStackTrace()
+            "未知文件".also { 
+                Log.e("FileNameError", "获取文件名失败: ${e.message}\nURI: $uri") 
+            }
         }
     }
 
