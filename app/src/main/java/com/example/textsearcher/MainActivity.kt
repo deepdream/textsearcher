@@ -29,6 +29,8 @@ class MainActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) {
             result.data?.data?.let { uri ->
                 selectedFileUri = uri
+                tvFileName.text = "已选择文件：${getFileName(uri)}"
+                tvFileName.visibility = android.view.View.VISIBLE
                 Toast.makeText(this, "文件已选择", Toast.LENGTH_SHORT).show()
             }
         }
@@ -105,6 +107,16 @@ class MainActivity : AppCompatActivity() {
                 String(bytes, gb2312Charset)
             }
         }
+    }
+
+    private fun getFileName(uri: Uri): String {
+        var name = ""
+        contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+            val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+            cursor.moveToFirst()
+            name = cursor.getString(nameIndex)
+        }
+        return name
     }
 
     private fun findTextBetween(content: String, start: String, end: String): String {
