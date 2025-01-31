@@ -34,8 +34,8 @@ class MainActivity : AppCompatActivity() {
         if (result.resultCode == RESULT_OK) {
             result.data?.data?.let { uri ->
                 selectedFileUri = uri
-                tvFileName.text = "已选择文件：${getFileName(uri)}"
-                tvFileName.visibility = android.view.View.VISIBLE
+                tvFileName?.text = "已选择文件：${getFileName(uri)}"
+                tvFileName?.visibility = android.view.View.VISIBLE
                 Toast.makeText(this, "文件已选择", Toast.LENGTH_SHORT).show()
             }
         }
@@ -45,6 +45,7 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        tvFileName = findViewById(R.id.tvFileName)
         btnSelectFile = findViewById(R.id.btnSelectFile)
         btnSearch = findViewById(R.id.btnSearch)
         btnCopy = findViewById(R.id.btnCopy)
