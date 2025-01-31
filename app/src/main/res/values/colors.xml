@@ -11,4 +11,5 @@
     <color name="md_on_primary">#FFFFFF</color>
     <color name="md_primary_container">#EADDFF</color>
     <color name="md_on_primary_container">#21005E</color>
+    <color name="light_yellow">#FFFFF3E0</color>  <!-- 添加淡黄色定义 -->
 </resources>
