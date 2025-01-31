@@ -12,8 +12,8 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="文件选择区"
-        android:textSize="18sp"
+        android:text="Step1：文件选择"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:paddingTop="8dp"/>
         
@@ -35,8 +35,8 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="文本输入区"
-        android:textSize="18sp"
+        android:text="Step2：搜索文本"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:paddingTop="16dp"/>
 
@@ -73,8 +73,8 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="搜索结果区"
-        android:textSize="18sp"
+        android:text="Step3：查看结果"
+        android:textSize="16sp"
         android:textStyle="bold"
         android:paddingTop="16dp"/>
 
