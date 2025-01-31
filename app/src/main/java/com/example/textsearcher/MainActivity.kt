@@ -194,7 +194,9 @@ class MainActivity : AppCompatActivity() {
                     val readBytes = markableStream.read(buffer)
                     // 使用ICU库进行更可靠的编码检测
                     val detector = com.ibm.icu.text.CharsetDetector()
-                    detector.setText(buffer, 0, readBytes)
+                    // 使用实际读取的字节创建正确长度的字节数组
+                    val readBuffer = buffer.copyOfRange(0, readBytes)
+                    detector.setText(readBuffer)
                     val match = detector.detect()
                     
                     // 优先检查常见编码
