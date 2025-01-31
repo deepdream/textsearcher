@@ -98,10 +98,10 @@ class MainActivity : AppCompatActivity() {
 
             try {
                 val content = readFileWithAutoEncoding(selectedFileUri!!)
-                foundText = findTextBetween(content, startText, endText)
                 
-                Log.d("SEARCH_DEBUG", "完整内容长度：${content.length}") // 添加调试日志
+                Log.d("SEARCH_DEBUG", "完整内容长度：${content.length}")
                 Log.d("SEARCH_DEBUG", "前200字符预览：${content.take(200)}")
+                Log.d("SEARCH_ENCODING", "文件编码：${content.charset()}") 
                 
                 foundText = findTextBetween(content, startText, endText)
                 
@@ -258,24 +258,25 @@ class MainActivity : AppCompatActivity() {
         Log.d("SEARCH_DEBUG", "起始文本: $start")
         Log.d("SEARCH_DEBUG", "结束文本: $end")
         
-        // 处理换行符
-        val processedStart = start.replace("\\n", "\n")
-        val processedEnd = end.replace("\\n", "\n")
+        // 处理换行符并转换为字节数组进行精确匹配
+        val processedStart = start.replace("\\n", "\n").toByteArray(Charsets.UTF_8).toString(Charset.defaultCharset())
+        val processedEnd = end.replace("\\n", "\n").toByteArray(Charsets.UTF_8).toString(Charset.defaultCharset())
         
         val escapedStart = Regex.escape(processedStart)
         val escapedEnd = Regex.escape(processedEnd)
         
-        // 构建正则表达式
+        // 构建正则表达式，添加模糊匹配以处理编码差异
         val pattern = Regex(
-            "$escapedStart(.*?)$escapedEnd", 
-            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE)
+            """(?s)$escapedStart\s*(.*?)\s*$escapedEnd""", 
+            setOf(RegexOption.MULTILINE)
         )
         
         // 调试输出正则表达式
         Log.d("SEARCH_PATTERN", "使用正则表达式: ${pattern.pattern}")
+        Log.d("SEARCH_RAW", "原始内容预览：${content.take(500)}")
         
-        // 执行搜索
-        val result = pattern.find(content)?.groupValues?.get(1)?.trim() ?: ""
+        // 执行搜索并保留原始空格
+        val result = pattern.find(content)?.groupValues?.get(1) ?: ""
         
         // 调试输出结果
         Log.d("SEARCH_RESULT", "找到内容长度: ${result.length}")
