@@ -202,11 +202,17 @@ class MainActivity : AppCompatActivity() {
                     // 优先检查常见编码
                     val detectedCharset = when (match.name.uppercase()) {
                         "GBK", "GB18030", "GB2312" -> {
-                            // 二次验证中文编码
-                            if (String(buffer, 0, readBytes, Charset.forName("GBK")).contains("[\u4E00-\u9FA5]".toRegex())) {
-                                Charset.forName("GBK")
+                            // 使用检测到的编码进行二次验证
+                            val detectedName = match.name.uppercase()
+                            val gbCharset = Charset.forName(detectedName)
+                            val chinesePattern = "[\u4E00-\u9FFF]".toRegex()  // 扩大汉字范围
+                            
+                            if (String(buffer, 0, readBytes, gbCharset).contains(chinesePattern)) {
+                                gbCharset
                             } else {
-                                Charset.forName("UTF-8")  // 回退到UTF-8
+                                // 添加调试日志
+                                Log.d("CHARSET_VALIDATE", "$detectedName 验证失败,回退到UTF-8")
+                                Charset.forName("UTF-8")
                             }
                         }
                         "UTF-8" -> Charset.forName("UTF-8")
