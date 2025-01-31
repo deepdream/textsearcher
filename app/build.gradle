@@ -17,8 +17,6 @@ android {
         targetSdk 34
         versionCode 1
         versionName "1.0"
-        // 增加正则引擎的回溯限制
-        buildConfigField "int", "REGEX_BACKTRACK_LIMIT", "1000"
     }
 
     buildTypes {
