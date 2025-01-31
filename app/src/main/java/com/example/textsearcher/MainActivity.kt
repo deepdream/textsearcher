@@ -192,21 +192,44 @@ class MainActivity : AppCompatActivity() {
                     
                     val buffer = ByteArray(1024)
                     val readBytes = markableStream.read(buffer)
-                    val contentSample = String(buffer, 0, readBytes, Charset.forName("UTF-8"))
+                    // 使用ICU库进行更可靠的编码检测
+                    val detector = com.ibm.icu.text.CharsetDetector()
+                    detector.setText(buffer, 0, readBytes)
+                    val match = detector.detect()
                     
-                    when {
-                        contentSample.contains("的") -> {
+                    // 优先检查常见编码
+                    val detectedCharset = when (match.name.uppercase()) {
+                        "GBK", "GB18030", "GB2312" -> {
                             // 二次验证中文编码
-                            if (String(buffer, 0, readBytes, Charset.forName("GBK")).contains("的")) {
+                            if (String(buffer, 0, readBytes, Charset.forName("GBK")).contains("[\u4E00-\u9FA5]".toRegex())) {
                                 Charset.forName("GBK")
                             } else {
-                                Charset.forName("GB18030")
+                                Charset.forName("UTF-8")  // 回退到UTF-8
                             }
                         }
-                        else -> Charset.defaultCharset().also { 
-                            Log.d("CHARSET_DETECT", "使用默认编码: $it") 
+                        "UTF-8" -> Charset.forName("UTF-8")
+                        else -> {
+                            // 使用正则表达式匹配中文字符
+                            val hasChinese = String(buffer, 0, readBytes, Charset.forName("UTF-8"))
+                                .contains("[\u4E00-\u9FA5]".toRegex())
+                            
+                            when {
+                                hasChinese -> {
+                                    // 对中文编码进行优先级检查
+                                    listOf("GBK", "GB18030", "GB2312", "UTF-8").firstOrNull { encoding ->
+                                        runCatching {
+                                            String(buffer, 0, readBytes, Charset.forName(encoding))
+                                                .contains("[\u4E00-\u9FA5]".toRegex())
+                                        }.getOrDefault(false)
+                                    }?.let { Charset.forName(it) } ?: Charset.forName("UTF-8")
+                                }
+                                else -> Charset.forName("UTF-8")  // 默认使用UTF-8
+                            }
                         }
                     }
+                    
+                    Log.d("CHARSET_DETECT", "ICU检测结果: ${match.name} 置信度: ${match.confidence}")
+                    detectedCharset
                 }
             }
             
