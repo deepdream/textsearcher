@@ -327,7 +327,7 @@ class MainActivity : AppCompatActivity() {
         
         // 调试输出正则表达式
         Log.d("SEARCH_PATTERN", "使用正则表达式: ${pattern.pattern}")
-        Log.d("SEARCH_RAW", "原始内容预览：${content.take(500)}")
+        //Log.d("SEARCH_RAW", "原始内容预览：${content.take(500)}")
         
         // 执行搜索并保留原始空格
         val result = pattern.find(content)?.groupValues?.get(1) ?: ""
