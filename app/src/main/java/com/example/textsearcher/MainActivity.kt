@@ -33,10 +33,33 @@ class MainActivity : AppCompatActivity() {
     private val filePickerResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
             result.data?.data?.let { uri ->
-                selectedFileUri = uri
-                tvFileName?.text = "已选择文件：${getFileName(uri)}"
-                tvFileName?.visibility = android.view.View.VISIBLE
-                Toast.makeText(this, "文件已选择", Toast.LENGTH_SHORT).show()
+                try {
+                    // 新增可读性检查
+                    contentResolver.openInputStream(uri)?.use { stream ->
+                        // 尝试读取少量数据验证可读性
+                        val buffer = ByteArray(128)
+                        val bytesRead = stream.read(buffer)
+                        if (bytesRead == -1) {
+                            throw IOException("空文件或读取失败")
+                        }
+                    }
+                    
+                    // 原有代码
+                    selectedFileUri = uri
+                    tvFileName?.text = "已选择文件：${getFileName(uri)}"
+                    tvFileName?.visibility = android.view.View.VISIBLE
+                    Toast.makeText(this, "文件已选择", Toast.LENGTH_SHORT).show()
+                    
+                } catch (e: Exception) {
+                    // 处理读取异常
+                    selectedFileUri = null
+                    tvFileName?.visibility = android.view.View.GONE
+                    Toast.makeText(
+                        this, 
+                        "文件不可读: ${e.message ?: "未知错误"}\n请重新选择文件", 
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }
