@@ -83,6 +83,10 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
+        // 初始化工具栏
+        val toolbar = findViewById<androidx.appcompat.widget.Toolbar>(R.id.toolbar)
+        setSupportActionBar(toolbar)
+
         tvFileName = findViewById(R.id.tvFileName)
         btnSelectFile = findViewById(R.id.btnSelectFile)
         btnSearch = findViewById(R.id.btnSearch)
