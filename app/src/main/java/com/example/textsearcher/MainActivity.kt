@@ -143,19 +143,19 @@ class MainActivity : AppCompatActivity() {
                 val charset = detectCharset(bufferedStream)
                 val reader = BufferedReader(InputStreamReader(bufferedStream, charset))
                 
-                val content = StringBuilder()
+                val contentBuilder = StringBuilder()
                 val buffer = CharArray(4096)
                 
                 try {
                     var read: Int
                     while (reader.read(buffer).also { read = it } != -1) {
-                        content.append(buffer, 0, read)
+                        contentBuilder.append(buffer, 0, read)
                     }
                 } catch (e: Exception) {
                     throw IOException("读取文件内容时出错: ${e.message}")
                 }
                 
-                val content = content.toString()
+                val content = contentBuilder.toString()
                 Log.d("FILE_CONTENT", "前200字符预览：${content.take(200)}") // 添加这行
                 return content
             } ?: throw IOException("无法打开文件流")
