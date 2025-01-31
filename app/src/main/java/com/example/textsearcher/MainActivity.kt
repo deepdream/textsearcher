@@ -15,6 +15,7 @@ import java.io.IOException
 import java.io.InputStream
 import android.net.Uri
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.Toolbar
 import android.os.Bundle
 import com.example.textsearcher.R
 import android.widget.Toast
