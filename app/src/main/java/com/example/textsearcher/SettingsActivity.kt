@@ -1,11 +1,9 @@
 package com.example.textsearcher
 
 import android.content.SharedPreferences
-import com.google.android.material.radiobutton.MaterialRadioButton
 import android.os.Bundle
 import android.widget.RadioGroup
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.android.material.textfield.TextInputEditText
 
 class SettingsActivity : AppCompatActivity() {
@@ -43,7 +41,7 @@ class SettingsActivity : AppCompatActivity() {
         // 加载存储的设置
         val fileSource = prefs.getString("file_source", "local")
         val radioButtonId = if (fileSource == "local") R.id.rbLocal else R.id.rbWebDav
-        findViewById<MaterialRadioButton>(radioButtonId).isChecked = true
+        findViewById<com.google.android.material.radiobutton.MaterialRadioButton>(radioButtonId).isChecked = true
         
         findViewById<TextInputEditText>(R.id.etServer).setText(prefs.getString("server", ""))
         findViewById<TextInputEditText>(R.id.etPort).setText(prefs.getString("port", "80"))
