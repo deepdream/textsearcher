@@ -304,7 +304,7 @@ class MainActivity : AppCompatActivity() {
         
         // 构建正则表达式，添加模糊匹配以处理编码差异
         val pattern = Regex(
-            """$escapedStart(.*?)$escapedEnd""",
+            """($escapedStart.*?$escapedEnd)""", 
             setOf(RegexOption.DOT_MATCHES_ALL)
         ).also {
             Log.d("SEARCH_DEBUG", "当前正则模式:${it.pattern}")
