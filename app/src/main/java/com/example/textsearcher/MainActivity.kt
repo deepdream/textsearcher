@@ -304,11 +304,10 @@ class MainActivity : AppCompatActivity() {
         
         // 构建正则表达式，添加模糊匹配以处理编码差异
         val pattern = Regex(
-            """(?s)$escapedStart(.*?)$escapedEnd""", 
-            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE)
+            """$escapedStart(.*?)$escapedEnd""",
+            setOf(RegexOption.DOT_MATCHES_ALL)
         ).also {
-            Log.d("REGEX_CONFIG", "设置正则回溯限制为: ${BuildConfig.REGEX_BACKTRACK_LIMIT}")
-            it.engineOptions = RegexOption.IGNORE_CASE or BuildConfig.REGEX_BACKTRACK_LIMIT
+            Log.d("SEARCH_DEBUG", "当前正则模式:${it.pattern}")
         }
         
         // 调试输出正则表达式
