@@ -167,10 +167,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun detectCharset(inputStream: InputStream): Charset {
         val markableStream = if (inputStream.markSupported()) inputStream else inputStream.buffered()
+        var attempt = 1
 
         return try {
             // 增大mark限制到1024字节
             markableStream.mark(1024)
+            Log.d("CHAR_DETECT", "开始编码检测,第${attempt}次尝试")
             
             val bomBuffer = ByteArray(4)
             val bytesRead = markableStream.read(bomBuffer)
@@ -200,6 +202,8 @@ class MainActivity : AppCompatActivity() {
                     val match = detector.detect()
                     
                     // 优先检查常见编码
+                    Log.d("CHAR_DETECT", "第${attempt}次编码尝试: ${match.name}")
+                    attempt++
                     val detectedCharset = when (match.name.uppercase()) {
                         "GBK", "GB18030", "GB2312" -> {
                             // 使用检测到的编码进行二次验证
@@ -302,7 +306,10 @@ class MainActivity : AppCompatActivity() {
         val pattern = Regex(
             """(?s)$escapedStart(.*?)$escapedEnd""", 
             setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE)
-        )
+        ).also {
+            Log.d("REGEX_CONFIG", "设置正则回溯限制为: ${BuildConfig.REGEX_BACKTRACK_LIMIT}")
+            it.engineOptions = RegexOption.IGNORE_CASE or BuildConfig.REGEX_BACKTRACK_LIMIT
+        }
         
         // 调试输出正则表达式
         Log.d("SEARCH_PATTERN", "使用正则表达式: ${pattern.pattern}")
