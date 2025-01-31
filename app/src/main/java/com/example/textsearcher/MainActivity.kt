@@ -260,17 +260,17 @@ class MainActivity : AppCompatActivity() {
         Log.d("SEARCH_DEBUG", "起始文本: $start")
         Log.d("SEARCH_DEBUG", "结束文本: $end")
         
-        // 处理换行符并转换为字节数组进行精确匹配
-        val processedStart = start.replace("\\n", "\n").toByteArray(Charsets.UTF_8).toString(Charset.defaultCharset())
-        val processedEnd = end.replace("\\n", "\n").toByteArray(Charsets.UTF_8).toString(Charset.defaultCharset())
+        // 使用实际检测到的编码转换搜索字符
+        val processedStart = start.replace("\\n", "\n").toByteArray(charset).toString(charset)
+        val processedEnd = end.replace("\\n", "\n").toByteArray(charset).toString(charset)
         
         val escapedStart = Regex.escape(processedStart)
         val escapedEnd = Regex.escape(processedEnd)
         
         // 构建正则表达式，添加模糊匹配以处理编码差异
         val pattern = Regex(
-            """(?s)$escapedStart\s*(.*?)\s*$escapedEnd""", 
-            setOf(RegexOption.MULTILINE)
+            """(?s)$escapedStart(.*?)$escapedEnd""", 
+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE)
         )
         
         // 调试输出正则表达式
