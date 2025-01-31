@@ -40,7 +40,9 @@ class SettingsActivity : AppCompatActivity() {
 
     private fun loadSettings() {
         // 加载存储的设置
-        findViewById<MaterialRadioButton>(if (prefs.getString("file_source", "local") == "local") R.id.rbLocal else R.id.rbWebDav).isChecked = true
+        val fileSource = prefs.getString("file_source", "local")
+        val radioButtonId = if (fileSource == "local") R.id.rbLocal else R.id.rbWebDav
+        findViewById<MaterialRadioButton>(radioButtonId).isChecked = true
         
         findViewById<TextInputEditText>(R.id.etServer).setText(prefs.getString("server", ""))
         findViewById<TextInputEditText>(R.id.etPort).setText(prefs.getString("port", "80"))
