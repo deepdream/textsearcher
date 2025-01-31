@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
                 
                 Log.d("SEARCH_DEBUG", "完整内容长度：${content.length}")
                 Log.d("SEARCH_DEBUG", "前200字符预览：${content.take(200)}")
-                Log.d("SEARCH_ENCODING", "文件编码：${content.charset()}") 
+                Log.d("SEARCH_ENCODING", "文件编码：${charset.name()}") 
                 
                 foundText = findTextBetween(content, startText, endText)
                 
@@ -139,11 +139,13 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private lateinit var charset: Charset
+    
     private fun readFileWithAutoEncoding(uri: Uri): String {
         return contentResolver.openInputStream(uri)?.use { inputStream ->
             // 重要修改：使用独立缓冲流
             val bufferedStream = inputStream.buffered()
-            val charset = detectCharset(bufferedStream)
+            charset = detectCharset(bufferedStream)
             
             // 重置流到起始位置（确保detectCharset已reset）
             bufferedStream.reset()
