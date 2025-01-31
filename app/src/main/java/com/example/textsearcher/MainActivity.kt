@@ -100,12 +100,25 @@ class MainActivity : AppCompatActivity() {
                 val content = readFileWithAutoEncoding(selectedFileUri!!)
                 foundText = findTextBetween(content, startText, endText)
                 
+                Log.d("SEARCH_DEBUG", "完整内容：$content") // 添加调试日志
+                
+                foundText = findTextBetween(content, startText, endText)
+                
                 if (foundText.isNotEmpty()) {
                     tvResult.text = "找到文本：\n$foundText"
                     tvResult.visibility = android.view.View.VISIBLE
                     btnCopy.visibility = android.view.View.VISIBLE
                 } else {
-                    Toast.makeText(this, "未找到匹配文本", Toast.LENGTH_SHORT).show()
+                    // 增强错误提示
+                    val hasStart = content.contains(startText)
+                    val hasEnd = content.contains(endText)
+                    val errorMsg = when {
+                        !hasStart && !hasEnd -> "起始和结束文本均未找到"
+                        !hasStart -> "未找到起始文本"
+                        !hasEnd -> "未找到结束文本"
+                        else -> "起始结束文本之间无内容"
+                    }
+                    Toast.makeText(this, errorMsg, Toast.LENGTH_LONG).show()
                     tvResult.visibility = android.view.View.GONE
                     btnCopy.visibility = android.view.View.GONE
                 }
@@ -142,7 +155,9 @@ class MainActivity : AppCompatActivity() {
                     throw IOException("读取文件内容时出错: ${e.message}")
                 }
                 
-                content.toString()
+                val content = content.toString()
+                Log.d("FILE_CONTENT", "前200字符预览：${content.take(200)}") // 添加这行
+                return content
             } ?: throw IOException("无法打开文件流")
         } catch (e: Exception) {
             throw IOException("文件处理失败: ${e.message}\nURI: $uri")
@@ -150,15 +165,14 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun detectCharset(inputStream: InputStream): Charset {
-        // 包装成支持mark/reset的流
         val markableStream = inputStream.markSupported().let { 
             if (!it) inputStream.buffered() else inputStream 
         }
         
-        // 先尝试检测BOM头
-        val bomBuffer = ByteArray(3)
+        // 增加BOM检测字节数到4个
+        val bomBuffer = ByteArray(4)
         try {
-            markableStream.mark(3)
+            markableStream.mark(4)
             val bytesRead = markableStream.read(bomBuffer)
             
             return when {
@@ -166,30 +180,34 @@ class MainActivity : AppCompatActivity() {
                     markableStream.reset()
                     Charsets.UTF_8
                 }
-                bytesRead >= 2 && bomBuffer[0] == 0xFE.toByte() && bomBuffer[1] == 0xFF.toByte() -> {
-                    markableStream.reset()
-                    Charset.forName("UTF-16BE")
+                bytesRead >= 4 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() 
+                    && bomBuffer[2] == 0x00.toByte() && bomBuffer[3] == 0x00.toByte() -> {
+                    Charset.forName("UTF-32LE")
                 }
-                bytesRead >= 2 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() -> {
-                    markableStream.reset()
-                    Charset.forName("UTF-16LE")
+                bytesRead >= 4 && bomBuffer[0] == 0x00.toByte() && bomBuffer[1] == 0x00.toByte() 
+                    && bomBuffer[2] == 0xFE.toByte() && bomBuffer[3] == 0xFF.toByte() -> {
+                    Charset.forName("UTF-32BE")
                 }
+                bytesRead >= 2 && bomBuffer[0] == 0xFE.toByte() && bomBuffer[1] == 0xFF.toByte() -> Charset.forName("UTF-16BE")
+                bytesRead >= 2 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() -> Charset.forName("UTF-16LE")
                 else -> {
-                    // 没有BOM头，尝试常见中文编码
+                    // 增强中文编码检测
                     try {
                         markableStream.reset()
+                        val buffer = ByteArray(1024)
+                        markableStream.read(buffer)
+                        if (String(buffer, Charset.forName("GBK")).contains("的") || 
+                            String(buffer, Charset.forName("GB18030")).contains("的")) {
+                            return Charset.forName("GB18030")
+                        }
+                        return Charset.forName("UTF-8")
                     } catch (e: Exception) {
-                        // 忽略重置错误，继续处理
-                    }
-                    try {
-                        Charset.forName("UTF-8")
-                    } catch (e: Exception) {
-                        Charset.forName("GBK") // 回退到GBK编码
+                        Charset.defaultCharset()
                     }
                 }
             }
         } catch (e: Exception) {
-            return Charset.defaultCharset() // 返回默认字符集
+            return Charset.defaultCharset()
         }
     }
 
@@ -227,7 +245,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun findTextBetween(content: String, start: String, end: String): String {
-        val pattern = Regex("$start(.*?)$end", RegexOption.DOT_MATCHES_ALL)
+        val escapedStart = Regex.escape(start)
+        val escapedEnd = Regex.escape(end)
+        val pattern = Regex(
+            "$escapedStart(.*?)$escapedEnd", 
+            setOf(RegexOption.DOT_MATCHES_ALL, RegexOption.MULTILINE)
+        )
         return pattern.find(content)?.groupValues?.get(1)?.trim() ?: ""
     }
 }
