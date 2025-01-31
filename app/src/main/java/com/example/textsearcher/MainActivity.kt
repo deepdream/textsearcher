@@ -140,78 +140,82 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun readFileWithAutoEncoding(uri: Uri): String {
-        return try {
-            contentResolver.openInputStream(uri)?.use { inputStream ->
-                // 包装成带缓冲的输入流以确保mark/reset可用
-                val bufferedStream = inputStream.buffered()
-                val charset = detectCharset(bufferedStream)
-                val reader = BufferedReader(InputStreamReader(bufferedStream, charset))
-                
-                val contentBuilder = StringBuilder()
-                val buffer = CharArray(4096)
-                
-                try {
-                    var read: Int
-                    while (reader.read(buffer).also { read = it } != -1) {
-                        contentBuilder.append(buffer, 0, read)
-                    }
-                } catch (e: Exception) {
-                    throw IOException("读取文件内容时出错: ${e.message}")
-                }
-                
-                val content = contentBuilder.toString()
-                Log.d("FILE_CONTENT", "前200字符预览：${content.take(200)}") // 添加这行
-                return content
-            } ?: throw IOException("无法打开文件流")
-        } catch (e: Exception) {
-            throw IOException("文件处理失败: ${e.message}\nURI: $uri")
-        }
+        return contentResolver.openInputStream(uri)?.use { inputStream ->
+            // 重要修改：使用独立缓冲流
+            val bufferedStream = inputStream.buffered()
+            val charset = detectCharset(bufferedStream)
+            
+            // 重置流到起始位置（确保detectCharset已reset）
+            bufferedStream.reset()
+            
+            val reader = BufferedReader(InputStreamReader(bufferedStream, charset))
+            val contentBuilder = StringBuilder()
+            val buffer = CharArray(4096)
+
+            var read: Int
+            while (reader.read(buffer).also { read = it } != -1) {
+                contentBuilder.append(buffer, 0, read)
+            }
+
+            val content = contentBuilder.toString()
+            Log.d("FILE_CONTENT", "实际读取长度：${content.length}") // 新增关键日志
+            content
+        } ?: throw IOException("无法打开文件流")
     }
 
     private fun detectCharset(inputStream: InputStream): Charset {
-        val markableStream = inputStream.markSupported().let { 
-            if (!it) inputStream.buffered() else inputStream 
-        }
-        
-        // 增加BOM检测字节数到4个
-        val bomBuffer = ByteArray(4)
-        try {
-            markableStream.mark(4)
-            val bytesRead = markableStream.read(bomBuffer)
+        val markableStream = if (inputStream.markSupported()) inputStream else inputStream.buffered()
+
+        return try {
+            // 增大mark限制到1024字节
+            markableStream.mark(1024)
             
-            return when {
-                bytesRead >= 3 && bomBuffer[0] == 0xEF.toByte() && bomBuffer[1] == 0xBB.toByte() && bomBuffer[2] == 0xBF.toByte() -> {
-                    markableStream.reset()
-                    Charsets.UTF_8
-                }
+            val bomBuffer = ByteArray(4)
+            val bytesRead = markableStream.read(bomBuffer)
+
+            val charset = when {
+                bytesRead >= 3 && bomBuffer[0] == 0xEF.toByte() && bomBuffer[1] == 0xBB.toByte() && bomBuffer[2] == 0xBF.toByte() -> Charsets.UTF_8
                 bytesRead >= 4 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() 
-                    && bomBuffer[2] == 0x00.toByte() && bomBuffer[3] == 0x00.toByte() -> {
-                    Charset.forName("UTF-32LE")
-                }
+                    && bomBuffer[2] == 0x00.toByte() && bomBuffer[3] == 0x00.toByte() -> Charset.forName("UTF-32LE")
                 bytesRead >= 4 && bomBuffer[0] == 0x00.toByte() && bomBuffer[1] == 0x00.toByte() 
-                    && bomBuffer[2] == 0xFE.toByte() && bomBuffer[3] == 0xFF.toByte() -> {
-                    Charset.forName("UTF-32BE")
-                }
+                    && bomBuffer[2] == 0xFE.toByte() && bomBuffer[3] == 0xFF.toByte() -> Charset.forName("UTF-32BE")
                 bytesRead >= 2 && bomBuffer[0] == 0xFE.toByte() && bomBuffer[1] == 0xFF.toByte() -> Charset.forName("UTF-16BE")
                 bytesRead >= 2 && bomBuffer[0] == 0xFF.toByte() && bomBuffer[1] == 0xFE.toByte() -> Charset.forName("UTF-16LE")
                 else -> {
-                    // 增强中文编码检测
-                    try {
-                        markableStream.reset()
-                        val buffer = ByteArray(1024)
-                        markableStream.read(buffer)
-                        if (String(buffer, Charset.forName("GBK")).contains("的") || 
-                            String(buffer, Charset.forName("GB18030")).contains("的")) {
-                            return Charset.forName("GB18030")
+                    // 重要修改：重置流后检测编码
+                    markableStream.reset()
+                    
+                    // 新增调试日志
+                    Log.d("CHARSET_DETECT", "开始检测中文编码...")
+                    
+                    val buffer = ByteArray(1024)
+                    val readBytes = markableStream.read(buffer)
+                    val contentSample = String(buffer, 0, readBytes, Charset.forName("UTF-8"))
+                    
+                    when {
+                        contentSample.contains("的") -> {
+                            // 二次验证中文编码
+                            if (String(buffer, 0, readBytes, Charset.forName("GBK")).contains("的")) {
+                                Charset.forName("GBK")
+                            } else {
+                                Charset.forName("GB18030")
+                            }
                         }
-                        return Charset.forName("UTF-8")
-                    } catch (e: Exception) {
-                        Charset.defaultCharset()
+                        else -> Charset.defaultCharset().also { 
+                            Log.d("CHARSET_DETECT", "使用默认编码: $it") 
+                        }
                     }
                 }
             }
+            
+            // 关键修复：必须重置流到初始位置
+            markableStream.reset()
+            Log.d("CHARSET_DETECT", "最终使用编码: $charset")
+            charset
         } catch (e: Exception) {
-            return Charset.defaultCharset()
+            Log.e("CHARSET_ERROR", "编码检测失败: ${e.message}")
+            markableStream.reset()
+            Charset.defaultCharset()
         }
     }
 
