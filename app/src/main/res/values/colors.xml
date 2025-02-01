@@ -12,4 +12,5 @@
     <color name="md_theme_light_primaryContainer">#EADDFF</color>
     <color name="md_theme_light_onPrimaryContainer">#21005E</color>
     <color name="light_yellow">#FFFFF3E0</color>  <!-- 添加淡黄色定义 -->
+    <color name="toolbar_background">#FFd1bcf6</color>  <!-- 新工具栏背景色 -->
 </resources>
