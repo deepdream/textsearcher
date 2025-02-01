@@ -37,7 +37,7 @@
         android:layout_height="wrap_content"
         android:padding="8dp"
         android:visibility="gone"
-        android:textColor="@color/md_primary"/>
+        android:textColor="@color/md_theme_light_primary"/>
 
     <!-- 文本输入区 -->
     <TextView
