@@ -60,7 +60,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
+                android:layout_marginTop="16dp"
                 android:hint="服务器地址">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etServer"
@@ -71,6 +71,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:hint="端口">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPort"
@@ -84,7 +85,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal"
-                android:paddingTop="8dp">
+                android:paddingTop="16dp"
+                android:layout_marginTop="8dp">
                 <RadioButton
                     android:id="@+id/rbHttp"
                     android:layout_width="wrap_content"
@@ -100,6 +102,7 @@
             <com.google.android.material.textfield.TextInputLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
                 android:hint="用户名">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etUsername"
