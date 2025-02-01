@@ -8,11 +8,11 @@
     </style>
 
     <style name="ThemeOverlay.TextSearcher.Primary" parent="">
-        <!-- 更浅的紫色 -->
+        <!-- 更浅的紫色及配套颜色 -->
         <item name="colorPrimary">#B39DDB</item>
-        <item name="colorOnPrimary">@color/md_on_primary</item>
-        <item name="colorPrimaryContainer">@color/md_primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/md_on_primary_container</item>
+        <item name="colorOnPrimary">@android:color/white</item>
+        <item name="colorPrimaryContainer">#D1C4E9</item>
+        <item name="colorOnPrimaryContainer">#1A237E</item>
     </style>
 
 </resources>
