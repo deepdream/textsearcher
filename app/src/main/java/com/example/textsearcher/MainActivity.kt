@@ -150,7 +150,7 @@ class MainActivity : AppCompatActivity() {
                 Log.d("SEARCH_DEBUG", "搜索完成，结果长度：${foundText.length}")
                 
                 if (foundText.isNotEmpty()) {
-                    tvResult.text = "找到文本：\n$foundText"
+                    tvResult.text = foundText
                     tvResult.visibility = android.view.View.VISIBLE
                     btnCopy.visibility = android.view.View.VISIBLE
                 } else {
