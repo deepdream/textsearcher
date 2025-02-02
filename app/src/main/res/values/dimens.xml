@@ -1,0 +1,11 @@
+<resources>
+    <!-- 默认大文字 -->
+    <dimen name="size_title_large">18sp</dimen>
+    <dimen name="size_content_large">16sp</dimen>
+    <dimen name="size_button_large">14sp</dimen>
+    
+    <!-- 小文字模式 -->
+    <dimen name="size_title_small">14sp</dimen>
+    <dimen name="size_content_small">12sp</dimen>
+    <dimen name="size_button_small">12sp</dimen>
+</resources>

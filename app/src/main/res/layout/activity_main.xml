@@ -30,7 +30,8 @@
         android:id="@+id/btnSelectFile"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="选择文本文件"/>
+        android:text="选择文本文件"
+        android:textSize="@dimen/size_button_large"/>
         
     <TextView
         android:id="@+id/tvFileName"
@@ -82,7 +83,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
-        android:text="搜索文本"/>
+        android:text="搜索文本"
+        android:textSize="@dimen/size_button_large"/>
 
     <!-- 结果显示区 -->
     <TextView
@@ -104,7 +106,7 @@
             android:id="@+id/tvResult"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:textSize="16sp"
+            android:textSize="@dimen/size_content_large"
             android:textColor="@android:color/black"/>
     </ScrollView>
 
@@ -114,6 +116,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
         android:text="复制到剪贴板"
+        android:textSize="@dimen/size_button_large"
         android:visibility="gone"/>
 
 </LinearLayout>

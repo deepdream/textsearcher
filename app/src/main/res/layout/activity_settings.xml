@@ -131,5 +131,32 @@
                     android:layout_height="wrap_content"/>
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
+
+        <!-- 字体大小设置 -->
+        <TextView
+            android:layout_width="match_parent" 
+            android:layout_height="wrap_content"
+            android:text="字体大小设置"
+            android:textStyle="bold"
+            android:layout_marginTop="24dp"/>
+
+        <RadioGroup
+            android:id="@+id/rgTextSize"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rbLarge"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="大字体"/>
+
+            <RadioButton 
+                android:id="@+id/rbSmall"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="小字体"/>
+        </RadioGroup>
     </LinearLayout>
 </ScrollView>

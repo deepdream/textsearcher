@@ -33,6 +33,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnCopy: Button
     private lateinit var tvResult: TextView
     private lateinit var tvFileName: TextView
+    private lateinit var textStep1: TextView
+    private lateinit var textStep2: TextView
+    private lateinit var textStep3: TextView
 
     private val filePickerResult = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
@@ -151,6 +154,12 @@ class MainActivity : AppCompatActivity() {
                 Toast.makeText(this, "读取文件失败: ${e.message}", Toast.LENGTH_SHORT).show()
             }
         }
+
+        // 初始化步骤文本
+        textStep1 = findViewById(R.id.text_step1)
+        textStep2 = findViewById(R.id.text_step2)
+        textStep3 = findViewById(R.id.text_step3)
+        applyTextSizeSettings()
 
         btnCopy.setOnClickListener {
             val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -308,6 +317,44 @@ class MainActivity : AppCompatActivity() {
                 Log.e("FileNameError", "获取文件名失败: ${e.message}\nURI: $uri") 
             }
         }
+    }
+
+    private fun applyTextSizeSettings() {
+        val prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
+        val sizeMode = prefs.getString("text_size", "large") ?: "large"
+        
+        val type = when (sizeMode) {
+            "small" -> Triple(
+                R.dimen.size_title_small,
+                R.dimen.size_content_small,
+                R.dimen.size_button_small
+            )
+            else -> Triple(
+                R.dimen.size_title_large,
+                R.dimen.size_content_large,
+                R.dimen.size_button_large
+            )
+        }
+
+        // 步骤标题
+        arrayOf(textStep1, textStep2, textStep3).forEach {
+            it.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(type.first))
+        }
+
+        // 结果文本
+        arrayOf(tvResult, tvFileName).forEach {
+            it.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(type.second))
+        }
+
+        // 操作按钮
+        arrayOf(btnSelectFile, btnSearch, btnCopy).forEach {
+            it.setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(type.third))
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        applyTextSizeSettings()
     }
 
     private fun findTextBetween(content: String, start: String, end: String): String {

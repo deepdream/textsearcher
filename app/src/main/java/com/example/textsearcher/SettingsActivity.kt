@@ -16,6 +16,9 @@ class SettingsActivity : AppCompatActivity() {
         setContentView(R.layout.activity_settings)
         prefs = getSharedPreferences("app_settings", MODE_PRIVATE)
 
+        // 初始化字体大小设置
+        initTextSizeSettings()
+
         // 返回按钮
         findViewById<android.widget.Button>(R.id.btnBack).setOnClickListener {
             finish()
@@ -51,6 +54,20 @@ class SettingsActivity : AppCompatActivity() {
         findViewById<TextInputEditText>(R.id.etUsername).setText(prefs.getString("username", ""))
         findViewById<TextInputEditText>(R.id.etPassword).setText(prefs.getString("password", ""))
         findViewById<TextInputEditText>(R.id.etDisplayName).setText(prefs.getString("display_name", ""))
+    }
+
+    private fun initTextSizeSettings() {
+        findViewById<RadioGroup>(R.id.rgTextSize).apply {
+            check(prefs.getString("text_size", "large").let { 
+                if (it == "large") R.id.rbLarge else R.id.rbSmall 
+            })
+            
+            setOnCheckedChangeListener { _, checkedId ->
+                prefs.edit().putString("text_size",
+                    if (checkedId == R.id.rbLarge) "large" else "small"
+                ).apply()
+            }
+        }
     }
 
     override fun onPause() {
