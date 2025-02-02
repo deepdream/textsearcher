@@ -5,4 +5,9 @@
         android:title="设置"
         android:icon="@android:drawable/ic_menu_preferences"
         app:showAsAction="ifRoom"/>
+    <item
+        android:id="@+id/action_clear"
+        android:title="清空"
+        android:icon="@android:drawable/ic_menu_close_clear_cancel"
+        app:showAsAction="ifRoom"/>
 </menu>

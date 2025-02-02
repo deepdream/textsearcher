@@ -8,5 +8,5 @@
     <dimen name="size_title_small">14sp</dimen>
     <dimen name="size_content_small">12sp</dimen>
     <dimen name="size_button_small">12sp</dimen>
-    <dimen name="size_input_small">14sp</dimen>
+    <dimen name="size_input_small">12sp</dimen>
 </resources>

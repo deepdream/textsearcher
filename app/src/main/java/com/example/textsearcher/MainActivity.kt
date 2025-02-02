@@ -78,11 +78,27 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        if (item.itemId == R.id.action_settings) {
-            startActivity(Intent(this, SettingsActivity::class.java))
-            return true
+        when (item.itemId) {
+            R.id.action_settings -> {
+                startActivity(Intent(this, SettingsActivity::class.java))
+                return true
+            }
+            R.id.action_clear -> {
+                clearInputs()
+                return true
+            }
+            else -> return super.onOptionsItemSelected(item)
         }
-        return super.onOptionsItemSelected(item)
+    }
+
+    private fun clearInputs() {
+        // 清空所有输入框但保留文件选择
+        findViewById<TextInputEditText>(R.id.etStartText).setText("")
+        findViewById<TextInputEditText>(R.id.etEndText).setText("")
+        tvResult.text = ""
+        tvResult.visibility = android.view.View.GONE
+        btnCopy.visibility = android.view.View.GONE
+        Toast.makeText(this, "已清空搜索条件和结果,文件选择保留", Toast.LENGTH_SHORT).show()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
