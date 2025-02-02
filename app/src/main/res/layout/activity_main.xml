@@ -19,6 +19,7 @@
 
     <!-- 文件选择区 -->
     <TextView
+	android:id="@+id/text_step1"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Step1：文件选择"
@@ -43,6 +44,7 @@
 
     <!-- 文本输入区 -->
     <TextView
+	android:id="@+id/text_step2"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Step2：搜索文本"
@@ -88,6 +90,7 @@
 
     <!-- 结果显示区 -->
     <TextView
+	android:id="@+id/text_step3"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Step3：查看结果"
