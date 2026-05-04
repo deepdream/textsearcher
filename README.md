@@ -1,5 +1,5 @@
 # TextSearcher 
-适用于Android的智能文本搜索工具
+适用于Android的文本搜索复制工具
 
 ## 功能特性
 - 支持多种文件编码自动检测
